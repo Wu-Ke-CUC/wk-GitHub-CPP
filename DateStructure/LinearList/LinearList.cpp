@@ -78,6 +78,54 @@ void Show(const SqList L)
 	}
 	cout << endl;
 }
+#pragma region 2010
+void ReverseSqList(SqList& L, int left, int right)
+{
+	if (left < 0 || right >= L.length || left > right)return;
+	while (left < right)
+	{
+		int temp = L.data[left];
+		L.data[left] = L.data[right];
+		L.data[right] = temp;
+		left++, right--;
+	}
+}
+void MoveSqList(SqList& L, int n)
+{
+	if (n<0 || n>L.length)return;
+	ReverseSqList(L, 0, n - 1);
+	ReverseSqList(L, n, L.length - 1);
+	ReverseSqList(L, 0, L.length - 1);
+}
+#pragma endregion
+#pragma region 2011
+int FindingTheMedian(const SqList& L1, const SqList& L2) 
+{
+	int total = L1.length + L2.length;
+	if (total == 0)return NULL;
+	int index = total / 2;
+	int index1 = 0, index2 = 0;
+	int premedian = 0, nowmedian = 0;
+	while (index1 + index2 <= index)
+	{
+		premedian = nowmedian;
+		if (index1 < L1.length &&
+		   (index2 >= L2.length || L1.data[index1] <= L2.data[index2]))
+		{
+			nowmedian = L1.data[index1++];
+		}
+		else
+		{
+			nowmedian = L2.data[index2++];
+		}
+	}
+	if (total % 2 == 0)
+	{
+		return (premedian + nowmedian) / 2;
+	}
+	return nowmedian;
+}
+#pragma endregion
 #pragma endregion
 #pragma region LinkList
 typedef struct LNode
@@ -256,7 +304,80 @@ bool LinkStackIsEmpty(const LinkStack& stack)
 	return stack.top == NULL;
 }
 #pragma endregion
-
+#pragma region Queue
+typedef struct SqQueue 
+{
+	int front, rear;
+	int data[MAXSIZE];
+}SqQueue;
+void InitSqQueue(SqQueue& queue)
+{
+	queue.front = 0;
+	queue.rear = 0;
+}
+bool SqQueueEnqueue(SqQueue& queue, int value)
+{
+	if ((queue.rear + 1) % MAXSIZE == queue.front)return false;
+	queue.data[queue.rear] = value;
+	queue.rear = (queue.rear + 1) % MAXSIZE;
+	return true;
+}
+bool SqQueueDequeue(SqQueue& queue, int& value)
+{
+	if (queue.front == queue.rear)return false;
+	value = queue.data[queue.front];
+	queue.front = (queue.front + 1) % MAXSIZE;
+	return true;
+}
+int GetSqQueueLength(const SqQueue& queue)
+{
+	return (queue.rear - queue.front + MAXSIZE) % MAXSIZE;
+}
+typedef struct LinkQueue
+{
+	LNode* front, * rear;
+}LinkQueue;
+void InitLinkQueue(LinkQueue& queue)
+{
+	queue.front = NULL;
+	queue.rear = NULL;
+}
+bool LinkQueueEnqueue(LinkQueue& queue,LNode* node)
+{
+	if (node == NULL)return false;
+	node->next = NULL;
+	if (queue.front == NULL)
+	{
+		queue.front = node;
+		queue.rear = queue.front;
+		return true;
+	}
+	queue.rear->next = node;
+	queue.rear = node;
+	return true;
+}
+bool LinkQueueDequeue(LinkQueue& queue, int& value)
+{
+	if (queue.front == NULL)return false;
+	LNode* q = queue.front;
+	value = q->value;
+	queue.front = queue.front->next;
+	if (queue.front == NULL)queue.rear = NULL;
+	free(q);
+	return true;
+}
+int GetLinkQueueLength(const LinkQueue& queue)
+{
+	int length = 0;
+	LNode* q = queue.front;
+	while (q)
+	{
+		q = q->next;
+		length++;
+	}
+	return length;
+}
+#pragma endregion
 
 int main()
 {
