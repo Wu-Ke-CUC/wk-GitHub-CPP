@@ -1,4 +1,5 @@
 #include<iostream>
+#include<unordered_map>
 using namespace std;
 
 #define MAXSIZE  10
@@ -99,31 +100,137 @@ void MoveSqList(SqList& L, int n)
 }
 #pragma endregion
 #pragma region 2011
-int FindingTheMedian(const SqList& L1, const SqList& L2) 
+int FindingTheMedian(const SqList& L1, const SqList& L2)
 {
-	int total = L1.length + L2.length;
-	if (total == 0)return NULL;
-	int index = total / 2;
-	int index1 = 0, index2 = 0;
-	int premedian = 0, nowmedian = 0;
-	while (index1 + index2 <= index)
+	if (L1.length == 0 || L2.length == 0)return -1;
+	int left1 = 0, right1 = L1.length - 1;
+	int left2 = 0, right2 = L2.length - 1;
+	while (left1 < right1)
 	{
-		premedian = nowmedian;
-		if (index1 < L1.length &&
-		   (index2 >= L2.length || L1.data[index1] <= L2.data[index2]))
+		int mid1 = left1 + (right1 - left1) / 2;
+		int mid2 = left2 + (right2 - left2) / 2;
+		if (L1.data[mid1] == L2.data[mid2])return L1.data[mid1];
+		if (L1.data[mid1] < L2.data[mid2])
 		{
-			nowmedian = L1.data[index1++];
+			if ((right1 - left1) % 2 == 0)
+			{
+				left1 = mid1;
+				right2 = mid2;
+			}
+			else
+			{
+				left1 = mid1 + 1;
+				right2 = mid2;
+			}
 		}
 		else
 		{
-			nowmedian = L2.data[index2++];
+			if ((right1 - left1) % 2 == 0)
+			{
+				right1 = mid1;
+				left2 = mid2;
+			}
+			else
+			{
+				right1 = mid1;
+				left2 = mid2 + 1;
+			}
 		}
 	}
-	if (total % 2 == 0)
+	return L1.data[left1] < L2.data[left2] ? L1.data[left1] : L2.data[left2];
+}
+#pragma endregion
+#pragma region 2013
+int FindingMainNum(const SqList& L) 
+{
+	if (L.length == 0)return -1;
+	int candidate = L.data[0];
+	int vote = 1;
+	for (int i = 1;i < L.length;i++)
 	{
-		return (premedian + nowmedian) / 2;
+		if (L.data[i] == candidate)vote++;
+		else if (--vote == 0)
+		{
+			candidate = L.data[i];
+			vote = 1;
+		}
 	}
-	return nowmedian;
+	int count = 0;
+	for (int i = 0;i < L.length;i++)
+	{
+		if (L.data[i] == candidate)count++;
+	}
+	if (count > L.length / 2)return candidate;
+	return -1;
+}
+#pragma endregion
+#pragma region 2018
+int FindingMinPositiveInteger(const SqList& L) 
+{
+	//unordered_map<int, int> map(L.data[0], L.data[L.length - 1]);
+	//for (int i = 1;;i++)
+	//{
+	//	if (!map.count(i))return i;
+	//}
+	SqList tempSq = L;
+	for (int i = 0;i < L.length;i++)
+	{
+		while (tempSq.data[i] >= 1 && tempSq.data[i] <= tempSq.length && tempSq.data[tempSq.data[i] - 1] != tempSq.data[i])
+		{
+			std::swap(tempSq.data[tempSq.data[i] - 1], tempSq.data[i]);
+		}
+	}
+	for (int i = 0;i < tempSq.length;i++)
+	{
+		if (tempSq.data[i] != i + 1)return i + 1;
+	}
+	return tempSq.length + 1;
+}
+#pragma endregion
+#pragma region 2020
+int FindingMinDistance(const SqList& L1, const SqList& L2, const SqList& L3)
+{
+	int index1 = 0, index2 = 0, index3 = 0;
+	int minDistance = INT_MAX;
+	while (index1 < L1.length && index2 < L2.length && index3 < L3.length)
+	{
+		int num1 = L1.data[index1], num2 = L2.data[index2], num3 = L3.data[index3];
+		int nowDistance = abs(num1 - num2) + abs(num2 - num3) + abs(num3 - num1);
+		if (nowDistance < minDistance)
+		{
+			minDistance = nowDistance;
+		}
+		if ( num1 <= num2 && num1 <= num3)
+		{
+			++index1;
+		}
+		else if ( num2 <= num1 && num2 <= num3)
+		{
+			++index2;
+		}
+		else if ( num3 <= num1 && num3 <= num2)
+		{
+			++index3;
+		}
+	}
+	return minDistance;
+}
+#pragma endregion
+#pragma region 2025
+void culMulMax(int A[], int res[], int n) 
+{
+	if (n <= 0)return;
+	int minNum = A[0], maxNum = A[0];
+	for (int i = 1;i < n;i++)
+	{
+		if (A[i] < minNum)minNum = A[i];
+		if (A[i] > maxNum)maxNum = A[i];
+	}
+	for (int i = 0;i < n;i++)
+	{
+		if (A[i] >= 0)res[i] = A[i] * maxNum;
+		else res[i] = A[i] * minNum;
+	}
 }
 #pragma endregion
 #pragma endregion
