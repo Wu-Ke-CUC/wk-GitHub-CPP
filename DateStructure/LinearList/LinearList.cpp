@@ -1,4 +1,5 @@
 #include<iostream>
+#include<stack>
 #include<unordered_map>
 #include<unordered_set>
 using namespace std;
@@ -526,6 +527,28 @@ bool LinkStackIsEmpty(const LinkStack& stack)
 {
 	return stack.top == NULL;
 }
+#pragma region 括号匹配问题
+bool MatchBraces(const char* braces)
+{
+	stack<char> s;
+	for (int i = 0;braces[i] != '\0';i++)
+	{
+		if (braces[i] == '{' || braces[i] == '[' || braces[i] == '(')
+		{
+			s.push(braces[i]);
+		}
+		else
+		{
+			if (s.empty())return false;
+			else if (braces[i] == '}' && s.top() == '{')s.pop();
+			else if (braces[i] == ']' && s.top() == '[')s.pop();
+			else if (braces[i] == ')' && s.top() == '(')s.pop();
+			else return false;
+		}
+	}
+	return s.empty();
+}
+#pragma endregion
 #pragma endregion
 #pragma region Queue
 typedef struct SqQueue 
