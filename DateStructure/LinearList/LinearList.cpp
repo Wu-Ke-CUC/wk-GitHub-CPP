@@ -1,5 +1,6 @@
 #include<iostream>
 #include<unordered_map>
+#include<unordered_set>
 using namespace std;
 
 #define MAXSIZE  10
@@ -356,6 +357,121 @@ void LinkListReverse(LinkList L)
 		L->next = q;
 	}
 }
+#pragma region 2009
+LNode* FindTheLastKLNode(const LinkList L,const int k)
+{
+	if (k < 1 || L->next == NULL)return NULL;
+	LNode* fast = L->next, * slow = L->next;
+	for (int i = 0;i < k;i++)
+	{
+		if (fast == NULL)return NULL;
+		fast = fast->next;
+	}
+	while (fast)
+	{
+		fast = fast->next;
+		slow = slow->next;
+	}
+	return slow;
+}
+#pragma endregion
+#pragma region 2012
+LNode* FindCommonSuffix(const LinkList str1,const LinkList str2)
+{
+	if (str1 == NULL || str2 == NULL) return NULL;
+	//unordered_set<LNode*> set;
+	//for (LNode* node = str1->next;node != NULL;node = node->next)
+	//{
+	//	set.insert(node);
+	//}
+	//for (LNode* node = str2->next;node != NULL;node = node->next)
+	//{
+	//	if (set.find(node) != set.end())return node;
+	//}
+	//return NULL;
+	LNode* node1 = str1->next, * node2 = str2->next;
+	int len1 = 0, len2 = 0;
+	for (LNode* node = str1->next;node != NULL;node = node->next)
+	{
+		len1++;
+	}
+	for (LNode* node = str2->next;node != NULL;node = node->next)
+	{
+		len2++;
+	}
+	if (len1 > len2)
+	{
+		for (int i = 0;i < len1 - len2;i++)
+		{
+			node1 = node1->next;
+		}
+	}
+	else if (len2 > len1)
+	{
+		for (int i = 0;i < len2 - len1;i++)
+		{
+			node2 = node2->next;
+		}
+	}
+	while (node1 != NULL && node1 != node2)
+	{
+		node1 = node1->next;
+		node2 = node2->next;
+	}
+	return node1;
+}
+#pragma endregion
+#pragma region 2015
+void RemoveTheSameAbs(const LinkList L) 
+{
+	if (L == NULL || L->next == NULL)return;
+	unordered_set<int> set;
+	LNode* node = L->next;
+	set.insert(abs(node->value));
+	node = node->next;
+	LNode* pre = L->next;
+	while (node)
+	{
+		if (set.find(abs(node->value)) != set.end())
+		{
+			pre->next = node->next;
+			node = pre->next;
+		}
+		else
+		{
+			set.insert(abs(node->value));
+			pre = node;
+			node = node->next;
+		}
+	}
+}
+#pragma endregion
+#pragma region 2019
+void ResortTheLinkList(LinkList L)
+{
+	if (L == NULL || L->next == NULL)return;
+	LNode* slow = L->next, * fast = L->next;
+	while (fast->next && fast->next->next)
+	{
+		slow = slow->next;
+		fast = fast->next->next;
+	}
+	LinkListReverse(slow);
+	LNode* second = slow->next;
+	slow->next = NULL;
+	LNode* first = L->next;
+	while (second)
+	{
+		LNode* nextfirst = first->next;
+		LNode* nextSecond = second->next;
+		first->next = second;
+		second->next = nextfirst;
+		first = nextfirst;
+		second = nextSecond;
+	}
+}
+#pragma endregion
+
 #pragma endregion
 #pragma region Stack
 typedef struct SqStack 
