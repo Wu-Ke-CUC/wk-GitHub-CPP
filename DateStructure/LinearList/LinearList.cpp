@@ -549,6 +549,99 @@ bool MatchBraces(const char* braces)
 	return s.empty();
 }
 #pragma endregion
+#pragma region 计算机
+int priority(char op) {
+	if (op == '+' || op == '-') return 1;
+	if (op == '*' || op == '/') return 2;
+	return 0;
+}
+void caculate(stack<int>& nums, stack<char>& ops)
+{
+	int b = nums.top();nums.pop();
+	int a = nums.top();nums.pop();
+	char op = ops.top();ops.pop();
+	int ret = 0;
+	switch (op)
+	{
+	case '+':
+	{
+		ret = a + b;
+		break;
+	}
+	case '-':
+	{
+		ret = a - b;
+		break;
+	}
+	case '*':
+	{
+		ret = a * b;
+		break;
+	}
+	case '/':
+	{
+		if (b != 0)ret = a / b;
+		break;
+	}
+	default:
+		break;
+	}
+	nums.push(ret);
+}
+int Computer(const char* formula) 
+{
+	if (formula == NULL)return INT_MIN;
+	stack<int> nums;
+	stack<char> ops;
+	int i = 0;
+	while (formula[i] != '\0')
+	{
+		if (formula[i] >= '0' && formula[i] <= '9')
+		{
+			int num = 0;
+			while (formula[i] >= '0' && formula[i] <= '9')
+			{
+				num = num * 10 + (formula[i++] - '0');
+			}
+			nums.push(num);
+		}
+		else if (formula[i] == '+' || formula[i] == '-' || formula[i] == '*' || formula[i] == '/')
+		{
+			while (!ops.empty() && priority(ops.top()) >= priority(formula[i]))
+			{
+				if (ops.top() == '/' && nums.top() == '0')return INT_MIN;
+				caculate(nums, ops);
+			}
+			ops.push(formula[i++]);
+		}
+		else if (formula[i] == '(')
+		{
+			ops.push(formula[i++]);
+		}
+		else if (formula[i] == ')')
+		{
+			while (!ops.empty() && ops.top() != '(')
+			{
+				if (ops.top() == '/' && nums.top() == '0')return INT_MIN;
+				caculate(nums, ops);
+			}
+			if (ops.empty())return INT_MIN;
+			ops.pop();
+			i++;
+		}
+		else return INT_MIN;
+	}
+	while (!ops.empty())
+	{
+		if (ops.top() == '(')return INT_MIN;
+		if (ops.top() == '/' && nums.top() == '0')return INT_MIN;
+		caculate(nums, ops);
+	}
+	if (nums.size() != 1)return INT_MIN;
+	return nums.top();
+}
+#pragma endregion
+
 #pragma endregion
 #pragma region Queue
 typedef struct SqQueue 
