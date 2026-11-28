@@ -717,6 +717,40 @@ int GetLinkQueueLength(const LinkQueue& queue)
 	return length;
 }
 #pragma endregion
+#pragma region KMP
+int Index_KMP(string S, string T)
+{
+	vector<int> next = GetNext(T);
+	int i = 0, j = 0;
+	while (i < S.length() && j < T.length())
+	{
+		if (S[i] == T[j])
+		{
+			i++, j++;
+		}
+		else if (j == 0)i++;
+		else j = next[j - 1];
+	}
+	if (j >= T.length())
+	{
+		return i - T.length();
+	}
+	return 0;
+}
+vector<int> GetNext(const string& T)
+{
+	int n = T.size();
+	vector<int> next(n, 0);
+	int k = 0;
+	for (int i = 1; i < n; ++i) 
+	{
+		while (k > 0 && T[k] != T[i]) k = next[k - 1];
+		if (T[k] == T[i]) ++k;
+		next[i] = k;
+	}
+	return next;
+}
+#pragma endregion
 
 int main()
 {
