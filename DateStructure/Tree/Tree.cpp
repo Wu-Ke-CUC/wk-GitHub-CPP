@@ -188,6 +188,32 @@ int WPL(TreeRoot root, int level = 1)
 	return leftVal + rightVal;
 }
 #pragma endregion
+#pragma region 2017
+void Output(TreeRoot root) 
+{
+	if (root == NULL) return;
+	bool isLeaf = root->rightTree == NULL && root->leftTree == NULL;
+	if (!isLeaf)cout << '(';
+	Output(root->leftTree);
+	cout << root->value;
+	Output(root->rightTree);
+	if (!isLeaf)cout << ')';
+}
+#pragma endregion
+#pragma region 2022
+typedef struct
+{
+	int SqBiTreeNode[15];
+	int ElemNum;
+}SqBiTree;
+bool isReaserchBiTree(SqBiTree T, int i = 1, int min = INT_MIN, int max = INT_MAX)
+{
+	if (i > T.ElemNum || T.SqBiTreeNode[i - 1] == -1)return true;
+	int val = T.SqBiTreeNode[i - 1];
+	if (val <= min || val >= max)return false;
+	return isReaserchBiTree(T, 2 * i, min, val) && isReaserchBiTree(T, 2 * i + 1, val, max);
+}
+#pragma endregion
 
 int main()
 {
