@@ -1,5 +1,6 @@
 #include<iostream>
 #include<vector>
+#include<queue>
 using namespace std;
 
 #define MAXV 10
@@ -77,7 +78,7 @@ void DeleteVertice(Graphics* G,const char A)
 			G->numVertices--;
 			for (int j = 0;j < MAXV;j++)
 			{
-				if (G->Edge[i][j] == 1)
+				if (G->Edge[i][j])
 				{
 					G->Edge[i][j] = 0;
 					G->Edge[j][i] = 0;
@@ -89,7 +90,7 @@ void DeleteVertice(Graphics* G,const char A)
 	}
 }
 
-bool AddEdge(Graphics* G, char A, char B)
+bool AddEdge(Graphics* G, const char A, const char B)
 {
 	int row = -1, col = -1;
 	for (int i = 0; i < MAXV; i++) {
@@ -98,14 +99,14 @@ bool AddEdge(Graphics* G, char A, char B)
 		if (G->VerticesList[i] == B) col = i;
 	}
 	if (row == -1 || col == -1) return false;
-	if (G->Edge[row][col] == 1) return false;
+	if (G->Edge[row][col]) return false;
 	G->Edge[row][col] = 1;
 	G->Edge[col][row] = 1;
 	G->numEdges++;
 	return true;
 }
 
-bool RemoveEdge(Graphics* G, char A, char B)
+bool RemoveEdge(Graphics* G, const char A, const char B)
 {
 	int row = -1, col = -1;
 	for (int i = 0; i < MAXV; i++) {
@@ -114,11 +115,82 @@ bool RemoveEdge(Graphics* G, char A, char B)
 		if (G->VerticesList[i] == B) col = i;
 	}
 	if (row == -1 || col == -1) return false;
-	if (G->Edge[row][col] == 0) return false;
+	if (!G->Edge[row][col]) return false;
 	G->Edge[row][col] = 0;
 	G->Edge[col][row] = 0;
 	G->numEdges--;
 	return true;
+}
+
+int FirstNeighbor(const Graphics* G, const char A)
+{
+	for (int i = 0;i < MAXV;i++)
+	{
+		if (!G->VerticesBoolList[i])continue;
+		if (G->VerticesList[i] == A)
+		{
+			for (int j = 0;j < MAXV;j++)
+			{
+				if (!G->VerticesBoolList[j])continue;
+				if (G->Edge[i][j])return j;
+			}
+			return -1;
+		}
+	}
+	return -1;
+}
+
+int NextNeighbor(const Graphics* G, const char A, const char B)
+{
+	bool hasFindPre = false;
+	for (int i = 0;i < MAXV;i++)
+	{
+		if (!G->VerticesBoolList[i])continue;
+		if (G->VerticesList[i] == A)
+		{
+			for (int j = 0;j < MAXV;j++)
+			{
+				if (!G->VerticesBoolList[j])continue;
+				if (hasFindPre)
+				{
+					if (G->Edge[i][j])return j;
+				}
+				if (G->VerticesList[j] == B)hasFindPre = true;
+			}
+			return -1;
+		}
+	}
+	return -1;
+}
+
+void BFS(const Graphics* G,const char A)
+{
+	bool visited[MAXV] = { false };
+	for (int i = 0;i < MAXV;i++)
+	{
+		if (!G->VerticesBoolList[i])continue;
+		if (G->VerticesList[i] == A)
+		{
+			queue<char> q;
+			visited[i] = true;
+			q.push(G->VerticesList[i]);
+			while(!q.empty())
+			{
+				char c = q.front();
+				q.pop();
+				cout << c << ' ';
+				for (int neighbor = FirstNeighbor(G, c);neighbor >= 0;neighbor = NextNeighbor(G, c, neighbor))
+				{
+					if (!visited[neighbor])
+					{
+						visited[neighbor] = true;
+						q.push(G->VerticesList[neighbor]);
+					}
+				}
+			}
+			return;
+		}
+	}
 }
 #pragma endregion
 
