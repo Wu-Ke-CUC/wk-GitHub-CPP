@@ -36,7 +36,7 @@ vector<pair<char, char>> Neighbors(const Graphics* G, const char A)
 		{
 			for (int j = 0;j < MAXV;j++)
 			{
-				if (G->VerticesBoolList[j])continue;
+				if (G->VerticesBoolList[j] == false)continue;
 				if (G->Edge[i][j] == 1)
 				{
 					ret.push_back({ A, G->VerticesList[j] });
@@ -179,7 +179,7 @@ void BFS(const Graphics* G,const char A)
 				char c = q.front();
 				q.pop();
 				cout << c << ' ';
-				for (int neighbor = FirstNeighbor(G, c);neighbor >= 0;neighbor = NextNeighbor(G, c, neighbor))
+				for (int neighbor = FirstNeighbor(G, c);neighbor >= 0;neighbor = NextNeighbor(G, c, G->VerticesList[neighbor]))
 				{
 					if (!visited[neighbor])
 					{
@@ -188,6 +188,27 @@ void BFS(const Graphics* G,const char A)
 					}
 				}
 			}
+			return;
+		}
+	}
+}
+
+static void DFSVisit(const Graphics* G, int i, bool visited[MAXV]) 
+{
+	visited[i] = true;
+	cout << G->VerticesList[i] << ' ';
+	for (int nb = FirstNeighbor(G, G->VerticesList[i]); nb >= 0;nb = NextNeighbor(G, G->VerticesList[i], G->VerticesList[nb]))
+	{
+		if (!visited[nb]) DFSVisit(G, nb, visited);
+	}
+}
+void DFS(const Graphics* G, const char A) 
+{
+	bool visited[MAXV] = { false };
+	for (int i = 0; i < MAXV; i++) {
+		if (G->VerticesBoolList[i] && G->VerticesList[i] == A) 
+		{
+			DFSVisit(G, i, visited);
 			return;
 		}
 	}
